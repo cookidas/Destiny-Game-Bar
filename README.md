@@ -44,6 +44,7 @@ DIM, Light.gg, and Destiny Report are selected by default. The widget does not k
 | 9 | Guardian.Report | https://guardian.report/ |
 | 10 | DestinyTracker | https://destinytracker.com/ |
 | 11 | Godroll.tv | https://godroll.tv/ |
+| 12 | D2RaidGuide | https://d2raidguide.com/ |
 
 ## Sign-in and Storage
 
@@ -106,6 +107,7 @@ Windows 11의 Xbox Game Bar 안에서 DIM과 데스티니 관련 사이트를 �
 | 9 | Guardian.Report | https://guardian.report/ |
 | 10 | DestinyTracker | https://destinytracker.com/ |
 | 11 | Godroll.tv | https://godroll.tv/ |
+| 12 | D2RaidGuide | https://d2raidguide.com/ |
 
 ## 로그인과 저장소
 

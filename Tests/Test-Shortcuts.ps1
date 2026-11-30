@@ -47,7 +47,7 @@ public class Harness {
 $checks = @'
  static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
  public static void Run() {
-  var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv" };
+  var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv", "D2RaidGuide" };
   var page = new Harness();
   Check(page.ShortcutBar.Children.Count == names.Length && page.ShortcutOptions.Children.Count == names.Length, "Missing shortcut or checkbox");
   for (int i=0; i<names.Length; i++) {
@@ -58,15 +58,20 @@ $checks = @'
   }
   ((CheckBox)page.ShortcutOptions.Children[9]).IsChecked=true;
   ((CheckBox)page.ShortcutOptions.Children[10]).IsChecked=true;
+  ((CheckBox)page.ShortcutOptions.Children[11]).IsChecked=true;
   Check((string)((Button)page.ShortcutBar.Children[10]).Tag=="https://godroll.tv/", "Godroll URL changed");
   Check(((Button)page.ShortcutBar.Children[10]).Visibility==Visibility.Visible, "Godroll icon not shown");
   Check(ApplicationData.Current.LocalSettings.Values["Shortcut:https://godroll.tv/"] is bool && (bool)ApplicationData.Current.LocalSettings.Values["Shortcut:https://godroll.tv/"], "Godroll setting not saved");
+  Check((string)((Button)page.ShortcutBar.Children[11]).Tag=="https://d2raidguide.com/", "D2RaidGuide URL changed");
+  Check(((Button)page.ShortcutBar.Children[11]).Visibility==Visibility.Visible, "D2RaidGuide icon not shown");
+  Check(ApplicationData.Current.LocalSettings.Values["Shortcut:https://d2raidguide.com/"] is bool && (bool)ApplicationData.Current.LocalSettings.Values["Shortcut:https://d2raidguide.com/"], "D2RaidGuide setting not saved");
   ((CheckBox)page.ShortcutOptions.Children[0]).IsChecked=false;
   Check(((Button)page.ShortcutBar.Children[9]).Visibility==Visibility.Visible, "Check did not show selected icon");
   Check(((Button)page.ShortcutBar.Children[0]).Visibility==Visibility.Collapsed, "Uncheck did not hide selected icon");
   var reopened=new Harness();
   Check(((CheckBox)reopened.ShortcutOptions.Children[9]).IsChecked==true && ((CheckBox)reopened.ShortcutOptions.Children[0]).IsChecked==false, "Selections not restored");
   Check(((CheckBox)reopened.ShortcutOptions.Children[10]).IsChecked==true, "Godroll selection not restored");
+  Check(((CheckBox)reopened.ShortcutOptions.Children[11]).IsChecked==true, "D2RaidGuide selection not restored");
   Check(((CheckBox)reopened.ShortcutOptions.Children[1]).IsChecked==true, "Other selection changed");
   foreach (CheckBox option in reopened.ShortcutOptions.Children) option.IsChecked=false;
   Check(new Harness().ShortcutBar.Children.Cast<Button>().All(b=>b.Visibility==Visibility.Collapsed), "Empty selection not preserved");
@@ -86,4 +91,4 @@ foreach ($match in [regex]::Matches($production, '"([A-Za-z]+Favicon\.png)"')) {
     $bytes = [IO.File]::ReadAllBytes((Join-Path $project $path))
     if ([BitConverter]::ToString($bytes[0..7]) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $path" }
 }
-Write-Output 'PASS: 11 ordered menu items; toggle show/hide; saved selection; Godroll URL and persistence; empty/all selections; packaged PNGs; XAML XML'
+Write-Output 'PASS: 12 ordered menu items; toggle show/hide; saved selection; Godroll and D2RaidGuide URLs and persistence; empty/all selections; packaged PNGs; XAML XML'

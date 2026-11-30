@@ -27,6 +27,7 @@ Icons are included to identify navigation destinations. No ownership of these ic
 | GuardianReportFavicon.png | https://guardian.report/assets/favicon/favicon-32x32.png |
 | DestinyTrackerFavicon.png | Google's favicon cache for destinytracker.com |
 | GodrollFavicon.png | https://godroll.tv/favicon.png |
+| RaidGuideFavicon.png | https://d2raidguide.com/assets/icons/favicon.svg (rendered to PNG) |
 
 ## Tests only
 

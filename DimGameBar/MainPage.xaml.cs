@@ -24,6 +24,7 @@ namespace DimGameBar
             ("Guardian.Report", "https://guardian.report/", "GuardianReportFavicon.png"),
             ("DestinyTracker", "https://destinytracker.com/", "DestinyTrackerFavicon.png"),
             ("Godroll.tv", "https://godroll.tv/", "GodrollFavicon.png"),
+            ("D2RaidGuide", "https://d2raidguide.com/", "RaidGuideFavicon.png"),
         };
         private bool started;
         private bool closed;

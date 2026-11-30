@@ -53,6 +53,6 @@ try {
     $cms.Decode([byte[]]$bytes[4..($bytes.Length - 1)])
     $cms.CheckSignature($true)
     if ($cms.SignerInfos[0].Certificate.Thumbprint -ne $certificate.Thumbprint) { throw 'Signer certificate mismatch' }
-    if (@($zip.Entries | Where-Object FullName -like 'Assets/*Favicon.png').Count -ne 11 -or -not $zip.GetEntry('Assets/GodrollFavicon.png')) { throw 'Missing packaged favicons' }
+    if (@($zip.Entries | Where-Object FullName -like 'Assets/*Favicon.png').Count -ne 12 -or -not $zip.GetEntry('Assets/GodrollFavicon.png') -or -not $zip.GetEntry('Assets/RaidGuideFavicon.png')) { throw 'Missing packaged favicons' }
 } finally { $zip.Dispose() }
-Write-Output "PASS: release checksums, MSIX signature, public certificate, 11 favicons including Godroll, all framework dependencies; version $($manifest.Package.Identity.Version)"
+Write-Output "PASS: release checksums, MSIX signature, public certificate, 12 favicons including Godroll and D2RaidGuide, all framework dependencies; version $($manifest.Package.Identity.Version)"
