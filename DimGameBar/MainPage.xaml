@@ -12,6 +12,7 @@
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,4,0" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
@@ -28,7 +29,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="4">
+            <StackPanel Orientation="Horizontal">
                 <Button x:Name="BackButton" Click="GoBack" IsEnabled="False"
                         Style="{StaticResource ToolbarButton}" AutomationProperties.Name="뒤로 가기"
                         ToolTipService.ToolTip="뒤로 가기 (Alt+왼쪽 화살표)">
@@ -44,26 +45,60 @@
                         ToolTipService.ToolTip="새로고침 (Ctrl+R)">
                     <SymbolIcon Symbol="Refresh" />
                 </Button>
-                <Border Width="1" Background="#50545B" Margin="4,8" />
+                <Border Width="1" Background="#50545B" Margin="0,8,4,8" />
             </StackPanel>
             <ScrollViewer Grid.Column="1" HorizontalScrollMode="Enabled"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
-                <StackPanel x:Name="ShortcutBar" Orientation="Horizontal" Spacing="4" />
+                <StackPanel x:Name="ShortcutBar" Orientation="Horizontal" />
             </ScrollViewer>
-            <Button Grid.Column="2" Style="{StaticResource ToolbarButton}"
-                    AutomationProperties.Name="바로가기 설정" ToolTipService.ToolTip="바로가기 설정">
-                <FontIcon FontFamily="Segoe UI Symbol" Glyph="&#x22EE;" FontSize="24" />
-                <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedRight">
-                        <ScrollViewer MaxHeight="380" Width="260"
-                                      HorizontalScrollBarVisibility="Disabled"
-                                      VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="ShortcutOptions" Spacing="4" />
-                        </ScrollViewer>
-                    </Flyout>
-                </Button.Flyout>
-            </Button>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button x:Name="TranslateButton" Click="TranslatePage" IsEnabled="False"
+                        Style="{StaticResource ToolbarButton}"
+                        AutomationProperties.Name="Translate" ToolTipService.ToolTip="Translate / Original">
+                    <Grid Width="20" Height="20">
+                        <Grid x:Name="TranslateIcon" Width="20" Height="20">
+                            <TextBlock Text="文" FontSize="11" FontWeight="SemiBold"
+                                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,-1,0,0" />
+                            <TextBlock Text="A" FontSize="11" FontWeight="Bold"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-1" />
+                        </Grid>
+                        <ProgressRing x:Name="TranslateProgress" Width="16" Height="16"
+                                      IsActive="False" Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+                <Button Style="{StaticResource ToolbarButton}" Margin="0"
+                        AutomationProperties.Name="바로가기 설정" ToolTipService.ToolTip="바로가기 및 번역 언어 설정">
+                    <FontIcon FontFamily="Segoe UI Symbol" Glyph="&#x22EE;" FontSize="24" />
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <ScrollViewer MaxHeight="440" Width="260"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Translate Language" FontSize="12" Opacity="0.8" />
+                                    <ComboBox x:Name="LanguageSelector" HorizontalAlignment="Stretch"
+                                              SelectionChanged="OnLanguageChanged">
+                                        <ComboBoxItem Content="English" Tag="en" />
+                                        <ComboBoxItem Content="한국어 (Korean)" Tag="ko" />
+                                        <ComboBoxItem Content="Français" Tag="fr" />
+                                        <ComboBoxItem Content="Deutsch" Tag="de" />
+                                        <ComboBoxItem Content="日本語" Tag="ja" />
+                                        <ComboBoxItem Content="Русский" Tag="ru" />
+                                        <ComboBoxItem Content="Português" Tag="pt" />
+                                        <ComboBoxItem Content="Español" Tag="es" />
+                                        <ComboBoxItem Content="Polski" Tag="pl" />
+                                        <ComboBoxItem Content="简体中文" Tag="zh-CN" />
+                                        <ComboBoxItem Content="繁體中文" Tag="zh-TW" />
+                                    </ComboBox>
+                                    <Border Height="1" Background="#50545B" Margin="0,4" />
+                                    <StackPanel x:Name="ShortcutOptions" Spacing="4" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
         </Grid>
         <TextBlock x:Name="StatusText" Grid.Row="1" Margin="12,4,12,8"
                    TextWrapping="Wrap" Visibility="Collapsed"

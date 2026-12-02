@@ -43,6 +43,7 @@
     <Page Include="MainPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
     <AppxManifest Include="Package.appxmanifest" />
     <Content Include="DragBridge.js" />
+    <Content Include="DomTranslator.js" />
     <Content Include="Assets\DimFavicon.png" />
     <Content Include="Assets\DestinyReportFavicon.png" />
     <Content Include="Assets\LightGgFavicon.png" />
@@ -55,6 +56,8 @@
     <Content Include="Assets\DestinyTrackerFavicon.png" />
     <Content Include="Assets\GodrollFavicon.png" />
     <Content Include="Assets\RaidGuideFavicon.png" />
+    <Content Include="Assets\GoogleFavicon.png" />
+    <Content Include="Assets\YouTubeFavicon.png" />
     <Content Include="Assets\SplashScreen.png" />
     <Content Include="Assets\Square150x150Logo.png" />
     <Content Include="Assets\Square44x44Logo.png" />

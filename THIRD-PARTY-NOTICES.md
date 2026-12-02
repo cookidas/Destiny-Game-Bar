@@ -28,6 +28,8 @@ Icons are included to identify navigation destinations. No ownership of these ic
 | DestinyTrackerFavicon.png | Google's favicon cache for destinytracker.com |
 | GodrollFavicon.png | https://godroll.tv/favicon.png |
 | RaidGuideFavicon.png | https://d2raidguide.com/assets/icons/favicon.svg (rendered to PNG) |
+| GoogleFavicon.png | Google's favicon cache for www.google.com |
+| YouTubeFavicon.png | Google's favicon cache for www.youtube.com |
 
 ## Tests only
 

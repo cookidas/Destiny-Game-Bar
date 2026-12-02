@@ -47,7 +47,7 @@ public class Harness {
 $checks = @'
  static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
  public static void Run() {
-  var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv", "D2RaidGuide" };
+  var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv", "D2RaidGuide", "Google", "YouTube" };
   var page = new Harness();
   Check(page.ShortcutBar.Children.Count == names.Length && page.ShortcutOptions.Children.Count == names.Length, "Missing shortcut or checkbox");
   for (int i=0; i<names.Length; i++) {
@@ -91,4 +91,4 @@ foreach ($match in [regex]::Matches($production, '"([A-Za-z]+Favicon\.png)"')) {
     $bytes = [IO.File]::ReadAllBytes((Join-Path $project $path))
     if ([BitConverter]::ToString($bytes[0..7]) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $path" }
 }
-Write-Output 'PASS: 12 ordered menu items; toggle show/hide; saved selection; Godroll and D2RaidGuide URLs and persistence; empty/all selections; packaged PNGs; XAML XML'
+Write-Output 'PASS: 14 ordered menu items; toggle show/hide; saved selection; Godroll, D2RaidGuide, Google, YouTube URLs and persistence; empty/all selections; packaged PNGs; XAML XML'

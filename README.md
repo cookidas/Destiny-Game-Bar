@@ -23,6 +23,7 @@ After installation, press `Win+G` → open the Widget menu → select **Destiny 
 ## Features
 
 - Back, forward, and refresh controls
+- Page translation (`文/A` button) with selectable target language (11 languages) and Destiny 2 glossary support
 - Website shortcut selection through the ⋮ menu in the upper-right corner
 - Favicon shortcuts for selected websites, with your selections saved
 - Horizontal scrolling in the shortcut bar when the window is narrow
@@ -45,6 +46,8 @@ DIM, Light.gg, and Destiny Report are selected by default. The widget does not k
 | 10 | DestinyTracker | https://destinytracker.com/ |
 | 11 | Godroll.tv | https://godroll.tv/ |
 | 12 | D2RaidGuide | https://d2raidguide.com/ |
+| 13 | Google | https://www.google.com/ |
+| 14 | YouTube | https://www.youtube.com/ |
 
 ## Sign-in and Storage
 
@@ -86,6 +89,7 @@ Windows 11의 Xbox Game Bar 안에서 DIM과 데스티니 관련 사이트를 �
 ## 기능
 
 - 뒤로 가기·앞으로 가기·새로고침
+- 페이지 번역(`文/A` 버튼) 및 11개 언어 선택(데스티니2 용어집 지원)
 - 우측 상단 ⋮ 메뉴에서 사이트별 바로가기 선택
 - 선택한 사이트의 파비콘만 상단에 표시하고 선택 상태 저장
 - 창이 좁을 때 바로가기 영역 가로 스크롤
@@ -108,6 +112,8 @@ Windows 11의 Xbox Game Bar 안에서 DIM과 데스티니 관련 사이트를 �
 | 10 | DestinyTracker | https://destinytracker.com/ |
 | 11 | Godroll.tv | https://godroll.tv/ |
 | 12 | D2RaidGuide | https://d2raidguide.com/ |
+| 13 | Google | https://www.google.com/ |
+| 14 | YouTube | https://www.youtube.com/ |
 
 ## 로그인과 저장소
 
