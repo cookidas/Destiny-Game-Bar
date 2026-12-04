@@ -1,4 +1,4 @@
-# Destiny Game Bar 1.0.4 설치
+# Destiny Game Bar 1.0.5 설치
 
 Windows 11 x64용 배포판입니다. Xbox Game Bar와 Microsoft Edge WebView2 Runtime이 필요합니다.
 
@@ -10,7 +10,7 @@ Windows 11 x64용 배포판입니다. Xbox Game Bar와 Microsoft Edge WebView2 R
 4. 완료 후 **Win+G → 위젯 메뉴 → Destiny Game Bar**를 엽니다. 위젯 메뉴에서 별표를 누르면 즐겨찾기로 지정할 수 있습니다.
 5. 우측 상단 **⋮** 메뉴에서 번역 대상 언어와 원하는 바로가기 사이트를 선택할 수 있으며, 툴바의 **`文/A`** 아이콘으로 현재 페이지를 번역하거나 원문으로 되돌릴 수 있습니다.
 
-BAT은 공개 인증서를 로컬 컴퓨터의 TrustedPeople 저장소에 등록한 뒤, 원래 Windows 사용자 계정으로 앱 패키지를 설치합니다. 이 BAT은 공용 런타임 의존성을 재설치하지 않습니다. 기존 1.0.3 설치가 있다면 앱을 제거하지 않고 업데이트하세요. 앱 식별자와 서명 인증서는 유지됩니다.
+BAT은 공개 인증서를 로컬 컴퓨터의 TrustedPeople 저장소에 등록한 뒤, 원래 Windows 사용자 계정으로 앱 패키지를 설치합니다. 이 BAT은 공용 런타임 의존성을 재설치하지 않습니다. 기존 1.0.4 설치가 있다면 앱을 제거하지 않고 업데이트하세요. 앱 식별자와 서명 인증서는 유지됩니다.
 
 ## 수동 설치
 
@@ -23,7 +23,7 @@ Import-Certificate -FilePath .\DestinyGameBar.cer -CertStoreLocation Cert:\Local
 위젯을 닫고, 설치할 Windows 사용자의 일반 PowerShell에서 실행합니다.
 
 ```powershell
-Add-AppxPackage -Path .\DestinyGameBar_1.0.4.0_x64.msix
+Add-AppxPackage -Path .\DestinyGameBar_1.0.5.0_x64.msix
 ```
 
 처음 설치하는 PC에서 프레임워크 의존성 누락 오류가 발생하면 동봉된 Dependencies/x64가 필요합니다. 인증서를 등록한 뒤 아래 명령으로 동봉된 의존성과 앱을 함께 설치할 수 있습니다. 공용 런타임을 사용 중인 앱이 있으면 설치가 보류될 수 있으므로 해당 앱을 닫고 다시 시도하세요.

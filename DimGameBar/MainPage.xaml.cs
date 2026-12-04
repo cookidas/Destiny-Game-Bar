@@ -164,6 +164,8 @@ namespace DimGameBar
 
             try
             {
+                // Offload WebView2 rendering onto Windows WARP so 99% gaming GPU loads do not stall scrolling or dragging.
+                Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--use-angle=warp");
                 await Browser.EnsureCoreWebView2Async();
                 if (closed)
                     return;
