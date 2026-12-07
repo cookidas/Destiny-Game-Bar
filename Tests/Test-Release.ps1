@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.Security
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('DestinyReleaseTest-' + [Guid]::NewGuid().ToString('N'))
+try {
 Expand-Archive -LiteralPath $ArchivePath -DestinationPath $temp -ErrorAction Stop
 $hashLines = @(Get-Content (Join-Path $temp 'SHA256SUMS.txt') | Where-Object { $_.Trim() })
 foreach ($line in $hashLines) {
@@ -56,3 +57,8 @@ try {
     if (@($zip.Entries | Where-Object FullName -like 'Assets/*Favicon.png').Count -ne 14 -or -not $zip.GetEntry('Assets/GodrollFavicon.png') -or -not $zip.GetEntry('Assets/RaidGuideFavicon.png') -or -not $zip.GetEntry('Assets/GoogleFavicon.png') -or -not $zip.GetEntry('Assets/YouTubeFavicon.png') -or -not $zip.GetEntry('DomTranslator.js')) { throw 'Missing packaged favicons or DomTranslator.js' }
 } finally { $zip.Dispose() }
 Write-Output "PASS: release checksums, MSIX signature, public certificate, 14 favicons + DomTranslator.js, all framework dependencies; version $($manifest.Package.Identity.Version)"
+} finally {
+    if (Test-Path -LiteralPath $temp) {
+        Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}

@@ -15,7 +15,11 @@ namespace DimGameBar
         public App()
         {
             InitializeComponent();
-            Suspending += (sender, args) => { widget = null; };
+            Suspending += (sender, args) =>
+            {
+                ((Window.Current?.Content as Frame)?.Content as MainPage)?.CancelPendingTranslation();
+                widget = null;
+            };
         }
 
         protected override void OnActivated(IActivatedEventArgs args)

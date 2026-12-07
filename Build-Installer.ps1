@@ -30,6 +30,7 @@ if ($runtimeSignature.Status -ne 'Valid' -or $runtimeSignature.SignerCertificate
     throw 'Microsoft WebView2 설치 도구의 서명을 확인할 수 없습니다.'
 }
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('DestinyInstaller-' + [Guid]::NewGuid().ToString('N'))
+try {
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $cer = Join-Path $stage 'DestinyGameBar.cer'
 [IO.File]::WriteAllBytes($cer, $certificateBytes)
@@ -74,3 +75,8 @@ if ($CertificatePath) {
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $([IO.Path]::GetFileName($exe))" | Set-Content -LiteralPath ($exe + '.sha256') -Encoding UTF8
 Write-Host "Installer EXE: $exe"
+} finally {
+    if (Test-Path -LiteralPath $stage) {
+        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}

@@ -1,16 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Windows.Data.Json;
 using Windows.Storage;
 using Windows.UI;
 using Windows.UI.Xaml;
-using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Automation;
+using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Imaging;
 
@@ -18,85 +16,18 @@ namespace DimGameBar
 {
     public sealed partial class MainPage : Page
     {
-        private const string DimUrl = "https://app.destinyitemmanager.com/";
-        private static readonly (string Name, string Url, string Icon)[] ShortcutSites =
-        {
-            ("DIM", "https://app.destinyitemmanager.com/", "DimFavicon.png"),
-            ("Light.gg", "https://www.light.gg/", "LightGgFavicon.png"),
-            ("Destiny Report", "https://destiny.report/", "DestinyReportFavicon.png"),
-            ("D2ArmorPicker", "https://d2armorpicker.com/", "D2ArmorPickerFavicon.png"),
-            ("Raid Report", "https://raid.report/", "RaidReportFavicon.png"),
-            ("Bray.Tech", "https://bray.tech/", "BrayTechFavicon.png"),
-            ("Blueberries.gg", "https://www.blueberries.gg/", "BlueberriesFavicon.png"),
-            ("Engram.Blue", "https://engram.blue/", "EngramBlueFavicon.png"),
-            ("Guardian.Report", "https://guardian.report/", "GuardianReportFavicon.png"),
-            ("DestinyTracker", "https://destinytracker.com/", "DestinyTrackerFavicon.png"),
-            ("Godroll.tv", "https://godroll.tv/", "GodrollFavicon.png"),
-            ("D2RaidGuide", "https://d2raidguide.com/", "RaidGuideFavicon.png"),
-            ("Google", "https://www.google.com/", "GoogleFavicon.png"),
-            ("YouTube", "https://www.youtube.com/", "YouTubeFavicon.png"),
-        };
+        private readonly SolidColorBrush translatedHighlightBrush = new SolidColorBrush(Color.FromArgb(255, 0, 103, 192));
+        private readonly TranslationService translator = new TranslationService();
+
         private bool started;
         private bool closed;
-
-        // Korean Destiny 2 terminology glossary (applied only when target language is "ko")
-        private static readonly (Regex Pattern, string Replacement)[] DestinyKoPreGlossary =
-        {
-            (new Regex(@"\bSalvation['’]s Edge\b", RegexOptions.IgnoreCase), "구원의 경계"),
-            (new Regex(@"\bThe Desert Perpetual\b", RegexOptions.IgnoreCase), "영원의 사막"),
-            (new Regex(@"\bDesert Perpetual\b", RegexOptions.IgnoreCase), "영원의 사막"),
-            (new Regex(@"\bRoot of Nightmares\b", RegexOptions.IgnoreCase), "악몽의 뿌리"),
-            (new Regex(@"\bCrota['’]s End\b", RegexOptions.IgnoreCase), "크로타의 최후"),
-            (new Regex(@"\bKing['’]s Fall\b", RegexOptions.IgnoreCase), "왕의 몰락"),
-            (new Regex(@"\bVow of the Disciple\b", RegexOptions.IgnoreCase), "신도의 서약"),
-            (new Regex(@"\bVault of Glass\b", RegexOptions.IgnoreCase), "유리 금고"),
-            (new Regex(@"\bDeep Stone Crypt\b", RegexOptions.IgnoreCase), "딥 스톤 무덤"),
-            (new Regex(@"\bGarden of Salvation\b", RegexOptions.IgnoreCase), "구원의 정원"),
-            (new Regex(@"\bLast Wish\b", RegexOptions.IgnoreCase), "마지막 소원"),
-            (new Regex(@"\bVesper['’]s Host\b", RegexOptions.IgnoreCase), "베스퍼의 주인"),
-            (new Regex(@"\bSundered Doctrine\b", RegexOptions.IgnoreCase), "분열된 교리"),
-            (new Regex(@"\bWarlord['’]s Ruin\b", RegexOptions.IgnoreCase), "전쟁군주의 폐허"),
-            (new Regex(@"\bGhosts of the Deep\b", RegexOptions.IgnoreCase), "심연의 유령"),
-            (new Regex(@"\bSpire of the Watcher\b", RegexOptions.IgnoreCase), "감시자의 첨탑"),
-            (new Regex(@"\bGrasp of Avarice\b", RegexOptions.IgnoreCase), "탐욕의 손아귀"),
-            (new Regex(@"\bPit of Heresy\b", RegexOptions.IgnoreCase), "이단의 구덩이"),
-            (new Regex(@"\bShattered Throne\b", RegexOptions.IgnoreCase), "조각난 왕관"),
-            (new Regex(@"\bDamage [Pp]hase\b", RegexOptions.IgnoreCase), "딜 페이즈"),
-            (new Regex(@"\bDPS [Pp]hase\b", RegexOptions.IgnoreCase), "딜 페이즈"),
-            (new Regex(@"\bWipe [Mm]echanic\b", RegexOptions.IgnoreCase), "전멸 기믹"),
-            (new Regex(@"\bAdd [Cc]lear\b", RegexOptions.IgnoreCase), "잡몹 처리"),
-            (new Regex(@"\bAd [Cc]lear\b", RegexOptions.IgnoreCase), "잡몹 처리"),
-            (new Regex(@"\bFireteams?\b", RegexOptions.IgnoreCase), "화력팀"),
-            (new Regex(@"\bTormentors?\b", RegexOptions.IgnoreCase), "고문자"),
-            (new Regex(@"\bSubjugators?\b", RegexOptions.IgnoreCase), "예속자"),
-            (new Regex(@"\bThe Witness\b", RegexOptions.IgnoreCase), "목격자"),
-            (new Regex(@"\bOverload\b", RegexOptions.IgnoreCase), "과부하"),
-            (new Regex(@"\bUnstoppable\b", RegexOptions.IgnoreCase), "저지 불가"),
-            (new Regex(@"\bEnrage\b", RegexOptions.IgnoreCase), "광폭화"),
-            (new Regex(@"\bEncounters?\b", RegexOptions.IgnoreCase), "인카운터"),
-            (new Regex(@"\bTriumphs?\b", RegexOptions.IgnoreCase), "업적"),
-            (new Regex(@"\bCallouts?\b", RegexOptions.IgnoreCase), "브리핑"),
-        };
-
-        private static readonly (Regex Pattern, string Replacement)[] DestinyKoPostFixes =
-        {
-            (new Regex(@"만남\s*(\d+)"), "인카운터 $1"),
-            (new Regex(@"고문관"), "고문자"),
-            (new Regex(@"화재\s*팀"), "화력팀"),
-            (new Regex(@"클리어\s*추가"), "잡몹 처리"),
-            (new Regex(@"추가\s*클리어"), "잡몹 처리"),
-            (new Regex(@"오라클\s*주문"), "신탁 순서"),
-        };
-
-        private static readonly HttpClient TranslateClient = CreateTranslateClient();
-        private static readonly Dictionary<string, string> TranslationCache = new Dictionary<string, string>(StringComparer.Ordinal);
-        private readonly SolidColorBrush translatedHighlightBrush = new SolidColorBrush(Color.FromArgb(255, 0, 103, 192));
-
         private string domTranslatorScript;
         private string targetLanguage = "ko";
         private bool languageInitialized;
         private bool isTranslating;
         private bool isPageTranslated;
+        private int translationGeneration;
+        private CancellationTokenSource translationCts;
 
         public MainPage()
         {
@@ -105,21 +36,14 @@ namespace DimGameBar
             InitializeLanguageSelector();
         }
 
-        private static HttpClient CreateTranslateClient()
-        {
-            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0");
-            return client;
-        }
-
         private void InitializeShortcuts()
         {
             var settings = ApplicationData.Current.LocalSettings;
-            for (var i = 0; i < ShortcutSites.Length; i++)
+            for (var i = 0; i < ShortcutCatalog.Sites.Length; i++)
             {
-                var site = ShortcutSites[i];
-                var key = "Shortcut:" + site.Url;
-                var selected = settings.Values[key] is bool saved ? saved : i < 3;
+                var site = ShortcutCatalog.Sites[i];
+                var key = site.SettingsKey;
+                var selected = settings.Values[key] is bool saved ? saved : ShortcutCatalog.IsDefaultSelected(i);
                 var button = new Button
                 {
                     Style = (Style)Resources["ToolbarButton"],
@@ -177,6 +101,9 @@ namespace DimGameBar
                 core.NewWindowRequested += OnNewWindowRequested;
                 core.ProcessFailed += (s, e) =>
                 {
+                    CancelPendingTranslation();
+                    isTranslating = false;
+                    isPageTranslated = false;
                     BackButton.IsEnabled = ForwardButton.IsEnabled = ReloadButton.IsEnabled = TranslateButton.IsEnabled = false;
                     ShowStatus("웹뷰가 중단됐습니다. 위젯을 닫고 다시 열어 주세요.");
                 };
@@ -198,7 +125,7 @@ namespace DimGameBar
 
                 ReloadButton.IsEnabled = true;
                 TranslateButton.IsEnabled = true;
-                core.Navigate(DimUrl);
+                core.Navigate(ShortcutCatalog.DimUrl);
             }
             catch (Exception error)
             {
@@ -226,6 +153,17 @@ namespace DimGameBar
             languageInitialized = true;
         }
 
+        public void CancelPendingTranslation()
+        {
+            translationGeneration++;
+            var cts = translationCts;
+            translationCts = null;
+            if (cts != null)
+            {
+                try { cts.Cancel(); } catch (ObjectDisposedException) { }
+            }
+        }
+
         private async void OnLanguageChanged(object sender, SelectionChangedEventArgs args)
         {
             if (!languageInitialized)
@@ -239,14 +177,27 @@ namespace DimGameBar
             targetLanguage = tag;
             ApplicationData.Current.LocalSettings.Values["TranslateLanguage"] = targetLanguage;
 
-            // If currently viewing a translated page, restore and immediately re-translate in the new language.
             var core = Browser.CoreWebView2;
-            if (core != null && isPageTranslated && !isTranslating)
+            if (core == null || (!isPageTranslated && !isTranslating))
+                return;
+
+            var wasTranslated = isPageTranslated;
+            CancelPendingTranslation();
+            isTranslating = false;
+            isPageTranslated = false;
+            UpdateTranslateButtonVisual();
+
+            try
             {
-                await core.ExecuteScriptAsync("window.__dgbRestoreBlocks && window.__dgbRestoreBlocks();");
-                isPageTranslated = false;
-                UpdateTranslateButtonVisual();
-                await TranslateCurrentPageAsync(core);
+                if (wasTranslated)
+                    await core.ExecuteScriptAsync("window.__dgbRestoreBlocks && window.__dgbRestoreBlocks();");
+                if (!closed)
+                    await TranslateCurrentPageAsync(core);
+            }
+            catch (Exception ex)
+            {
+                if (!closed)
+                    ShowStatus("Translate failed: " + ex.Message);
             }
         }
 
@@ -258,7 +209,17 @@ namespace DimGameBar
 
             if (isPageTranslated)
             {
-                await core.ExecuteScriptAsync("window.__dgbRestoreBlocks && window.__dgbRestoreBlocks();");
+                try
+                {
+                    await core.ExecuteScriptAsync("window.__dgbRestoreBlocks && window.__dgbRestoreBlocks();");
+                }
+                catch
+                {
+                    // Ignore restore errors if page already navigated or WebView closed.
+                }
+                if (closed)
+                    return;
+
                 isPageTranslated = false;
                 UpdateTranslateButtonVisual();
                 StatusText.Visibility = Visibility.Collapsed;
@@ -270,17 +231,21 @@ namespace DimGameBar
 
         private async Task TranslateCurrentPageAsync(CoreWebView2 core)
         {
+            CancelPendingTranslation();
+            var generation = translationGeneration;
+            var cts = new CancellationTokenSource();
+            translationCts = cts;
             isTranslating = true;
             UpdateTranslateButtonVisual();
 
             try
             {
                 await core.ExecuteScriptAsync(domTranslatorScript);
-                if (closed)
+                if (closed || generation != translationGeneration)
                     return;
 
                 var rawResult = await core.ExecuteScriptAsync("window.__dgbExtractBlocks();");
-                if (closed)
+                if (closed || generation != translationGeneration)
                     return;
 
                 var jsonStr = JsonValue.Parse(rawResult).GetString();
@@ -288,50 +253,46 @@ namespace DimGameBar
                 if (sourceArray.Count == 0)
                     return;
 
-                var lang = targetLanguage;
-                var useKoGlossary = string.Equals(lang, "ko", StringComparison.OrdinalIgnoreCase);
-
-                var toTranslate = new List<string>();
-                var pendingSet = new HashSet<string>(StringComparer.Ordinal);
-                var preparedList = new List<string>(sourceArray.Count);
-
+                var sourceBlocks = new List<string>(sourceArray.Count);
                 for (var i = 0; i < sourceArray.Count; i++)
-                {
-                    var orig = sourceArray[i].GetString();
-                    var prepared = useKoGlossary ? ApplyKoPreGlossary(orig) : orig;
-                    preparedList.Add(prepared);
+                    sourceBlocks.Add(sourceArray[i].GetString());
 
-                    var cacheKey = lang + "\0" + prepared;
-                    if (!TranslationCache.ContainsKey(cacheKey) && pendingSet.Add(prepared))
-                        toTranslate.Add(prepared);
-                }
-
-                if (toTranslate.Count > 0)
-                    await TranslateBlocksInBatchesAsync(toTranslate, lang, useKoGlossary);
-                if (closed)
+                var translatedBlocks = await translator.TranslateBlocksAsync(sourceBlocks, targetLanguage, cts.Token);
+                if (closed || generation != translationGeneration || cts.IsCancellationRequested)
                     return;
 
                 var outArray = new JsonArray();
-                for (var i = 0; i < preparedList.Count; i++)
-                {
-                    var key = lang + "\0" + preparedList[i];
-                    var translated = TranslationCache.TryGetValue(key, out var cached) ? cached : preparedList[i];
-                    outArray.Add(JsonValue.CreateStringValue(translated));
-                }
+                for (var i = 0; i < translatedBlocks.Count; i++)
+                    outArray.Add(JsonValue.CreateStringValue(translatedBlocks[i]));
 
                 await core.ExecuteScriptAsync("window.__dgbApplyBlocks(" + outArray.Stringify() + ");");
+                if (closed || generation != translationGeneration)
+                    return;
+
                 isPageTranslated = true;
+                StatusText.Visibility = Visibility.Collapsed;
+            }
+            catch (OperationCanceledException)
+            {
+                // Translation cancelled due to navigation, language switch, or widget shutdown.
             }
             catch (Exception ex)
             {
-                if (!closed)
+                if (!closed && generation == translationGeneration)
                     ShowStatus("Translate failed: " + ex.Message);
             }
             finally
             {
-                isTranslating = false;
-                if (!closed)
-                    UpdateTranslateButtonVisual();
+                if (ReferenceEquals(translationCts, cts))
+                    translationCts = null;
+                cts.Dispose();
+
+                if (generation == translationGeneration)
+                {
+                    isTranslating = false;
+                    if (!closed)
+                        UpdateTranslateButtonVisual();
+                }
             }
         }
 
@@ -348,156 +309,18 @@ namespace DimGameBar
                 TranslateButton.ClearValue(Control.BackgroundProperty);
         }
 
-        private static string ApplyKoPreGlossary(string markup)
-        {
-            if (string.IsNullOrEmpty(markup))
-                return markup;
-
-            var parts = Regex.Split(markup, "(</?[gv]\\d+>)");
-            for (var i = 0; i < parts.Length; i++)
-            {
-                if (parts[i].Length == 0 || parts[i][0] == '<')
-                    continue;
-                var seg = parts[i];
-                for (var j = 0; j < DestinyKoPreGlossary.Length; j++)
-                    seg = DestinyKoPreGlossary[j].Pattern.Replace(seg, DestinyKoPreGlossary[j].Replacement);
-                parts[i] = seg;
-            }
-            return string.Concat(parts);
-        }
-
-        private static string ApplyKoPostFixes(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return text;
-            var result = text;
-            for (var i = 0; i < DestinyKoPostFixes.Length; i++)
-                result = DestinyKoPostFixes[i].Pattern.Replace(result, DestinyKoPostFixes[i].Replacement);
-            return result;
-        }
-
-        private static async Task TranslateBlocksInBatchesAsync(List<string> items, string lang, bool useKoGlossary)
-        {
-            var batch = new List<string>();
-            var charCount = 0;
-
-            for (var i = 0; i < items.Count; i++)
-            {
-                var item = items[i];
-                if (batch.Count > 0 && (charCount + item.Length > 3200 || batch.Count >= 24))
-                {
-                    await TranslateBatchPostAsync(batch, lang, useKoGlossary);
-                    batch.Clear();
-                    charCount = 0;
-                }
-                batch.Add(item);
-                charCount += item.Length;
-            }
-
-            if (batch.Count > 0)
-                await TranslateBatchPostAsync(batch, lang, useKoGlossary);
-        }
-
-        private static async Task TranslateBatchPostAsync(List<string> batch, string lang, bool useKoGlossary)
-        {
-            try
-            {
-                var results = await CallChromeTranslatePostAsync(batch, lang);
-                if (results.Count == batch.Count)
-                {
-                    for (var i = 0; i < batch.Count; i++)
-                    {
-                        var final = useKoGlossary ? ApplyKoPostFixes(results[i]) : results[i];
-                        TranslationCache[lang + "\0" + batch[i]] = final;
-                    }
-                    return;
-                }
-            }
-            catch
-            {
-                // Fall back to gtx endpoint per item if batch POST fails.
-            }
-
-            for (var i = 0; i < batch.Count; i++)
-            {
-                var translated = await CallGtxSingleAsync(batch[i], lang);
-                var final = useKoGlossary ? ApplyKoPostFixes(translated) : translated;
-                TranslationCache[lang + "\0" + batch[i]] = final;
-            }
-        }
-
-        private static async Task<List<string>> CallChromeTranslatePostAsync(List<string> batch, string lang)
-        {
-            var url = "https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=" +
-                      Uri.EscapeDataString(lang);
-            var form = new StringBuilder();
-            for (var i = 0; i < batch.Count; i++)
-            {
-                if (i > 0) form.Append('&');
-                form.Append("q=").Append(Uri.EscapeDataString(batch[i]));
-            }
-
-            using (var content = new StringContent(form.ToString(), Encoding.UTF8, "application/x-www-form-urlencoded"))
-            using (var response = await TranslateClient.PostAsync(url, content))
-            {
-                response.EnsureSuccessStatusCode();
-                var body = await response.Content.ReadAsStringAsync();
-                var root = JsonArray.Parse(body);
-                var results = new List<string>(batch.Count);
-
-                if (batch.Count == 1 && root.Count == 2 &&
-                    root[0].ValueType == JsonValueType.String && root[1].ValueType == JsonValueType.String)
-                {
-                    results.Add(root[0].GetString());
-                    return results;
-                }
-
-                for (var i = 0; i < root.Count; i++)
-                {
-                    var item = root[i];
-                    if (item.ValueType == JsonValueType.Array)
-                    {
-                        var pair = item.GetArray();
-                        results.Add(pair.Count > 0 && pair[0].ValueType == JsonValueType.String ? pair[0].GetString() : "");
-                    }
-                    else if (item.ValueType == JsonValueType.String)
-                    {
-                        results.Add(item.GetString());
-                    }
-                }
-                return results;
-            }
-        }
-
-        private static async Task<string> CallGtxSingleAsync(string text, string lang)
-        {
-            var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-                      Uri.EscapeDataString(lang) + "&dt=t&q=" + Uri.EscapeDataString(text);
-            using (var response = await TranslateClient.GetAsync(url))
-            {
-                response.EnsureSuccessStatusCode();
-                var body = await response.Content.ReadAsStringAsync();
-                var root = JsonArray.Parse(body);
-                var segments = root[0].GetArray();
-                var sb = new StringBuilder();
-                for (var i = 0; i < segments.Count; i++)
-                {
-                    var seg = segments[i].GetArray();
-                    if (seg.Count > 0 && seg[0].ValueType == JsonValueType.String)
-                        sb.Append(seg[0].GetString());
-                }
-                return sb.ToString();
-            }
-        }
-
         private void OnNavigationStarting(CoreWebView2 sender, CoreWebView2NavigationStartingEventArgs args)
         {
-            if (!IsHttps(args.Uri))
+            if (!ShortcutCatalog.IsHttps(args.Uri))
             {
                 args.Cancel = true;
                 ShowStatus("HTTPS 웹 페이지만 열 수 있습니다.");
                 return;
             }
+            CancelPendingTranslation();
+            isTranslating = false;
+            isPageTranslated = false;
+            UpdateTranslateButtonVisual();
             StatusText.Visibility = Visibility.Collapsed;
         }
 
@@ -514,14 +337,11 @@ namespace DimGameBar
         {
             args.Handled = true;
             // shortcut: one browsing surface; add a transient child WebView if an OAuth provider requires window.opener.
-            if (IsHttps(args.Uri))
+            if (ShortcutCatalog.IsHttps(args.Uri))
                 sender.Navigate(args.Uri);
             else
                 ShowStatus("HTTPS 웹 페이지만 열 수 있습니다.");
         }
-
-        private static bool IsHttps(string address) =>
-            Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
 
         private void UpdateNavigation()
         {
@@ -546,7 +366,7 @@ namespace DimGameBar
         private void OpenShortcut(object sender, RoutedEventArgs args)
         {
             var address = (sender as Button)?.Tag as string;
-            if (IsHttps(address))
+            if (ShortcutCatalog.IsHttps(address))
                 Browser.CoreWebView2?.Navigate(address);
         }
 
@@ -561,6 +381,7 @@ namespace DimGameBar
             if (closed)
                 return;
             closed = true;
+            CancelPendingTranslation();
             Browser.Close();
         }
     }

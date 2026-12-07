@@ -1,7 +1,7 @@
 {
   "private": true,
   "type": "module",
-  "scripts": { "test": "node drag-bridge.test.mjs" },
+  "scripts": { "test": "node drag-bridge.test.mjs && node dom-translator.test.mjs" },
   "devDependencies": {
     "dnd-core": "16.0.1",
     "happy-dom": "21.0.4",

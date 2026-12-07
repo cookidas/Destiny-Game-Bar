@@ -80,7 +80,7 @@
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function serializeChildren(el, inlineMap) {
+  function serializeChildren(el, inlineMap, groupIndices) {
     var out = '';
     for (var i = 0; i < el.childNodes.length; i++) {
       var n = el.childNodes[i];
@@ -92,7 +92,8 @@
         if (VOID_OR_MEDIA[n.tagName] || isSkipped(n) || !hasTranslatableText(n.textContent)) {
           out += '<v' + idx + '></v' + idx + '>';
         } else {
-          out += '<g' + idx + '>' + serializeChildren(n, inlineMap) + '</g' + idx + '>';
+          if (groupIndices) groupIndices.push(idx);
+          out += '<g' + idx + '>' + serializeChildren(n, inlineMap, groupIndices) + '</g' + idx + '>';
         }
       }
     }
@@ -141,13 +142,15 @@
             var snapshots = [];
             snapshotTree(el, snapshots);
             var inlineMap = [];
-            var markup = serializeChildren(el, inlineMap).replace(/\s+/g, ' ').trim();
+            var groupIndices = [];
+            var markup = serializeChildren(el, inlineMap, groupIndices).replace(/\s+/g, ' ').trim();
             if (hasTranslatableText(markup) && markup.length <= 2400) {
               entries.push({
                 mode: 'html',
                 el: el,
                 snapshots: snapshots,
                 inlineMap: inlineMap,
+                groupIndices: groupIndices,
                 payload: markup
               });
             } else {
@@ -169,7 +172,8 @@
               var s = [];
               snapshotTree(child, s);
               var im = [];
-              var mk = serializeChildren(child, im).replace(/\s+/g, ' ').trim();
+              var gi = [];
+              var mk = serializeChildren(child, im, gi).replace(/\s+/g, ' ').trim();
               if (hasTranslatableText(mk)) {
                 entries.push({
                   mode: im.length > 0 ? 'html' : 'text',
@@ -177,6 +181,7 @@
                   orig: child.textContent || '',
                   snapshots: s,
                   inlineMap: im,
+                  groupIndices: gi,
                   payload: im.length > 0 ? mk : (child.textContent || '').replace(/\s+/g, ' ').trim()
                 });
               }
@@ -196,11 +201,31 @@
     return entries.map(function (e) { return e.payload; });
   }
 
+  function collectParsedGroupIndices(node, found) {
+    for (var i = 0; i < node.childNodes.length; i++) {
+      var ch = node.childNodes[i];
+      if (ch.nodeType !== 1) continue;
+      var m = /^G(\d+)$/.exec(ch.tagName);
+      if (m) found.add(parseInt(m[1], 10));
+      collectParsedGroupIndices(ch, found);
+    }
+  }
+
   function applyHtmlEntry(entry, translatedMarkup) {
+    if (!entry.el || !entry.el.isConnected) return false;
     var parser = new DOMParser();
     var doc = parser.parseFromString('<div>' + translatedMarkup + '</div>', 'text/html');
     var wrapper = doc.body && doc.body.firstChild;
-    if (!wrapper) return;
+    if (!wrapper) return false;
+
+    // Preserve interactive/formatted inline elements (<gN>): if the translator dropped any, keep original DOM intact.
+    if (entry.groupIndices && entry.groupIndices.length > 0) {
+      var foundGroups = new Set();
+      collectParsedGroupIndices(wrapper, foundGroups);
+      for (var g = 0; g < entry.groupIndices.length; g++) {
+        if (!foundGroups.has(entry.groupIndices[g])) return false;
+      }
+    }
 
     var used = new Set();
 
@@ -254,6 +279,7 @@
 
     while (entry.el.firstChild) entry.el.removeChild(entry.el.firstChild);
     entry.el.appendChild(frag);
+    return true;
   }
 
   window.__dgbExtractBlocks = function () {
@@ -267,9 +293,9 @@
       if (typeof t !== 'string' || !t.length) continue;
       var e = entries[i];
       if (e.mode === 'text') {
-        e.el.textContent = t;
+        if (e.el && e.el.isConnected) e.el.textContent = t;
       } else if (e.mode === 'textnode') {
-        e.node.nodeValue = t;
+        if (e.node && e.node.isConnected) e.node.nodeValue = t;
       } else if (e.mode === 'html') {
         applyHtmlEntry(e, t);
       }
@@ -282,11 +308,11 @@
     for (var i = entries.length - 1; i >= 0; i--) {
       var e = entries[i];
       if (e.mode === 'text') {
-        e.el.textContent = e.orig;
+        if (e.el && e.el.isConnected) e.el.textContent = e.orig;
       } else if (e.mode === 'textnode') {
-        e.node.nodeValue = e.orig;
+        if (e.node && e.node.isConnected) e.node.nodeValue = e.orig;
       } else if (e.mode === 'html') {
-        restoreTree(e.snapshots);
+        if (e.el && e.el.isConnected) restoreTree(e.snapshots);
       }
     }
   };

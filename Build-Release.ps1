@@ -12,6 +12,7 @@ $version = $manifest.Package.Identity.Version
 $publisher = $manifest.Package.Identity.Publisher
 $identity = $manifest.Package.Identity.Name
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('DestinyGameBar-' + [Guid]::NewGuid().ToString('N'))
+try {
 $packageOutput = Join-Path $stage 'packages'
 if ($PackagePath) {
     $packages = @(Get-Item -LiteralPath $PackagePath)
@@ -86,7 +87,16 @@ if (Test-Path -LiteralPath $dependencies) {
     Copy-Item -LiteralPath $dependencies -Destination $dependencyOutput -Recurse
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Release/Install.ps1') -Destination $payload
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Release/install.bat') -Destination $payload
+$batTemplate = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Release/install.bat') -Raw -Encoding UTF8
+if ($batTemplate -match '-EncodedCommand ([A-Za-z0-9+/=]+)') {
+    $decodedBat = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($Matches[1]))
+    $updatedBat = [regex]::Replace($decodedBat, 'DestinyGameBar_[\d.]+_x64\.msix', "DestinyGameBar_${version}_x64.msix")
+    $reencodedBat = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($updatedBat))
+    $batOut = $batTemplate.Replace($Matches[1], $reencodedBat)
+    [IO.File]::WriteAllText((Join-Path $payload 'install.bat'), $batOut, (New-Object Text.UTF8Encoding($false)))
+} else {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Release/install.bat') -Destination $payload
+}
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Release/INSTALL.md') -Destination (Join-Path $payload 'README.md')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Destination $payload
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.md') -Destination $payload
@@ -111,3 +121,8 @@ Compress-Archive -Path (Join-Path $payload '*') -DestinationPath $archive -Force
 (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + [IO.Path]::GetFileName($archive) |
     Set-Content -LiteralPath ($archive + '.sha256') -Encoding UTF8
 Write-Host "Release ZIP: $archive"
+} finally {
+    if (Test-Path -LiteralPath $stage) {
+        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
