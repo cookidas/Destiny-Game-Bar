@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$ArchivePath,
     [string]$OutputDirectory = (Join-Path $PSScriptRoot 'artifacts'),
+    [string]$CertificateThumbprint,
     [string]$CertificatePath,
     [SecureString]$CertificatePassword
 )
@@ -56,22 +57,32 @@ $exe = Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) "DestinyGameBar_${ve
 $compiler = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 & $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32manifest:$(Join-Path $PSScriptRoot 'Installer/app.manifest')" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/resource:$ArchivePath,DestinyGameBar.Payload" "/resource:$cer,DestinyGameBar.Certificate" "/resource:$runtime,DestinyGameBar.WebView2Setup" (Join-Path $PSScriptRoot 'Installer/Setup.cs') $info
 if ($LASTEXITCODE -ne 0) { throw '설치 EXE 컴파일에 실패했습니다.' }
-if ($CertificatePath) {
-    if (-not $CertificatePassword) { throw '-CertificatePassword가 필요합니다.' }
-    $plainPassword = [Net.NetworkCredential]::new('', $CertificatePassword).Password
-    $signer = [Security.Cryptography.X509Certificates.X509Certificate2]::new(
-        [IO.Path]::GetFullPath($CertificatePath), $plainPassword,
-        [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet)
-    try {
-        $expected = [Security.Cryptography.X509Certificates.X509Certificate2]::new($certificateBytes)
-        if ($signer.Thumbprint -ne $expected.Thumbprint) { throw 'EXE와 MSIX의 서명 인증서가 다릅니다.' }
-        [xml]$project = Get-Content (Join-Path $PSScriptRoot 'DimGameBar/DimGameBar.csproj') -Raw
-        $sdk = $project.SelectSingleNode("//*[local-name()='TargetPlatformVersion']").InnerText
-        $signTool = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) "Windows Kits\10\bin\$sdk\x64\signtool.exe"
-        & $signTool sign /fd SHA256 /f ([IO.Path]::GetFullPath($CertificatePath)) /p $plainPassword $exe
-        if ($LASTEXITCODE -ne 0) { throw '설치 EXE 서명에 실패했습니다.' }
-    } finally { $signer.Dispose() }
-}
+$expected = [Security.Cryptography.X509Certificates.X509Certificate2]::new($certificateBytes)
+try {
+    [xml]$project = Get-Content (Join-Path $PSScriptRoot 'DimGameBar/DimGameBar.csproj') -Raw
+    $sdk = $project.SelectSingleNode("//*[local-name()='TargetPlatformVersion']").InnerText
+    $signTool = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) "Windows Kits\10\bin\$sdk\x64\signtool.exe"
+    if ($CertificatePath) {
+        if (-not $CertificatePassword) { throw '-CertificatePassword가 필요합니다.' }
+        $plainPassword = [Net.NetworkCredential]::new('', $CertificatePassword).Password
+        $signer = [Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            [IO.Path]::GetFullPath($CertificatePath), $plainPassword,
+            [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet)
+        try {
+            if ($signer.Thumbprint -ne $expected.Thumbprint) { throw 'EXE와 MSIX의 서명 인증서가 다릅니다.' }
+            & $signTool sign /fd SHA256 /f ([IO.Path]::GetFullPath($CertificatePath)) /p $plainPassword $exe
+            if ($LASTEXITCODE -ne 0) { throw '설치 EXE 서명에 실패했습니다.' }
+        } finally { $signer.Dispose() }
+    } else {
+        $thumb = if ($CertificateThumbprint) { $CertificateThumbprint } else { $expected.Thumbprint }
+        $storeCert = Get-Item -LiteralPath ('Cert:\CurrentUser\My\' + $thumb) -ErrorAction SilentlyContinue
+        if ($storeCert -and $storeCert.HasPrivateKey) {
+            if ($storeCert.Thumbprint -ne $expected.Thumbprint) { throw 'EXE와 MSIX의 서명 인증서가 다릅니다.' }
+            & $signTool sign /fd SHA256 /sha1 $storeCert.Thumbprint /s My $exe
+            if ($LASTEXITCODE -ne 0) { throw '설치 EXE 서명에 실패했습니다.' }
+        }
+    }
+} finally { $expected.Dispose() }
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $([IO.Path]::GetFileName($exe))" | Set-Content -LiteralPath ($exe + '.sha256') -Encoding UTF8
 Write-Host "Installer EXE: $exe"

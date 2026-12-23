@@ -36,6 +36,7 @@ namespace DimGameBar
             new ShortcutSite("DestinyTracker", "https://destinytracker.com/", "DestinyTrackerFavicon.png"),
             new ShortcutSite("Godroll.tv", "https://godroll.tv/", "GodrollFavicon.png"),
             new ShortcutSite("D2RaidGuide", "https://d2raidguide.com/", "RaidGuideFavicon.png"),
+            new ShortcutSite("Black Armory", "https://destiny-armory.destiny-vaultd2kr.workers.dev/", "BlackArmoryFavicon.png"),
             new ShortcutSite("Google", "https://www.google.com/", "GoogleFavicon.png"),
             new ShortcutSite("YouTube", "https://www.youtube.com/", "YouTubeFavicon.png"),
         };

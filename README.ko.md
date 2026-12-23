@@ -42,8 +42,9 @@ Windows 11의 Xbox Game Bar 안에서 DIM과 데스티니 관련 사이트를 �
 | 10 | DestinyTracker | https://destinytracker.com/ |
 | 11 | Godroll.tv | https://godroll.tv/ |
 | 12 | D2RaidGuide | https://d2raidguide.com/ |
-| 13 | Google | https://www.google.com/ |
-| 14 | YouTube | https://www.youtube.com/ |
+| 13 | Black Armory | https://destiny-armory.destiny-vaultd2kr.workers.dev/ |
+| 14 | Google | https://www.google.com/ |
+| 15 | YouTube | https://www.youtube.com/ |
 
 ## 로그인과 저장소
 
