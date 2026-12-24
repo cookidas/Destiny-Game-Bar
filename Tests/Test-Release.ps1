@@ -54,9 +54,9 @@ try {
     $cms.Decode([byte[]]$bytes[4..($bytes.Length - 1)])
     $cms.CheckSignature($true)
     if ($cms.SignerInfos[0].Certificate.Thumbprint -ne $certificate.Thumbprint) { throw 'Signer certificate mismatch' }
-    if (@($zip.Entries | Where-Object FullName -like 'Assets/*Favicon.png').Count -ne 15 -or -not $zip.GetEntry('Assets/GodrollFavicon.png') -or -not $zip.GetEntry('Assets/RaidGuideFavicon.png') -or -not $zip.GetEntry('Assets/BlackArmoryFavicon.png') -or -not $zip.GetEntry('Assets/GoogleFavicon.png') -or -not $zip.GetEntry('Assets/YouTubeFavicon.png') -or -not $zip.GetEntry('DomTranslator.js')) { throw 'Missing packaged favicons or DomTranslator.js' }
+    if (@($zip.Entries | Where-Object FullName -like 'Assets/*Favicon.png').Count -ne 16 -or -not $zip.GetEntry('Assets/GodrollFavicon.png') -or -not $zip.GetEntry('Assets/RaidGuideFavicon.png') -or -not $zip.GetEntry('Assets/BlackArmoryFavicon.png') -or -not $zip.GetEntry('Assets/DestinyPortalFavicon.png') -or -not $zip.GetEntry('Assets/GoogleFavicon.png') -or -not $zip.GetEntry('Assets/YouTubeFavicon.png') -or -not $zip.GetEntry('DomTranslator.js')) { throw 'Missing packaged favicons or DomTranslator.js' }
 } finally { $zip.Dispose() }
-Write-Output "PASS: release checksums, MSIX signature, public certificate, 15 favicons + DomTranslator.js, all framework dependencies; version $($manifest.Package.Identity.Version)"
+Write-Output "PASS: release checksums, MSIX signature, public certificate, 16 favicons + DomTranslator.js, all framework dependencies; version $($manifest.Package.Identity.Version)"
 } finally {
     if (Test-Path -LiteralPath $temp) {
         Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue

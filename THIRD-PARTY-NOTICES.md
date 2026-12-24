@@ -29,6 +29,7 @@ Icons are included to identify navigation destinations. No ownership of these ic
 | GodrollFavicon.png | https://godroll.tv/favicon.png |
 | RaidGuideFavicon.png | https://d2raidguide.com/assets/icons/favicon.svg (rendered to PNG) |
 | BlackArmoryFavicon.png | https://destiny-armory.destiny-vaultd2kr.workers.dev/img/icon-64.png |
+| DestinyPortalFavicon.png | https://destiny-portal.destiny-vaultd2kr.workers.dev/img/icon-64.png |
 | GoogleFavicon.png | Google's favicon cache for www.google.com |
 | YouTubeFavicon.png | Google's favicon cache for www.youtube.com |
 

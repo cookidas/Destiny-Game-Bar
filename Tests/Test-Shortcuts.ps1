@@ -89,7 +89,7 @@ $initMethods
 
         public static int Main()
         {
-            var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv", "D2RaidGuide", "Black Armory", "Google", "YouTube" };
+            var names = new[] { "DIM", "Light.gg", "Destiny Report", "D2ArmorPicker", "Raid Report", "Bray.Tech", "Blueberries.gg", "Engram.Blue", "Guardian.Report", "DestinyTracker", "Godroll.tv", "D2RaidGuide", "Black Armory", "Destiny Portal", "Google", "YouTube" };
             var page = new ShortcutHarness();
             Check(ShortcutCatalog.Sites.Length == names.Length, "Catalog count mismatch");
             Check(page.ShortcutBar.Children.Count == names.Length && page.ShortcutOptions.Children.Count == names.Length, "Missing shortcut or checkbox");
@@ -110,6 +110,7 @@ $initMethods
             ((CheckBox)page.ShortcutOptions.Children[10]).IsChecked = true;
             ((CheckBox)page.ShortcutOptions.Children[11]).IsChecked = true;
             ((CheckBox)page.ShortcutOptions.Children[12]).IsChecked = true;
+            ((CheckBox)page.ShortcutOptions.Children[13]).IsChecked = true;
             Check((string)((Button)page.ShortcutBar.Children[10]).Tag == "https://godroll.tv/", "Godroll URL changed");
             Check(((Button)page.ShortcutBar.Children[10]).Visibility == Visibility.Visible, "Godroll icon not shown");
             Check(ApplicationData.Current.LocalSettings.Values["Shortcut:https://godroll.tv/"] is bool && (bool)ApplicationData.Current.LocalSettings.Values["Shortcut:https://godroll.tv/"], "Godroll setting not saved");
@@ -119,6 +120,9 @@ $initMethods
             Check((string)((Button)page.ShortcutBar.Children[12]).Tag == "https://destiny-armory.destiny-vaultd2kr.workers.dev/", "Black Armory URL changed");
             Check(((Button)page.ShortcutBar.Children[12]).Visibility == Visibility.Visible, "Black Armory icon not shown");
             Check(ApplicationData.Current.LocalSettings.Values["Shortcut:https://destiny-armory.destiny-vaultd2kr.workers.dev/"] is bool && (bool)ApplicationData.Current.LocalSettings.Values["Shortcut:https://destiny-armory.destiny-vaultd2kr.workers.dev/"], "Black Armory setting not saved");
+            Check((string)((Button)page.ShortcutBar.Children[13]).Tag == "https://destiny-portal.destiny-vaultd2kr.workers.dev/", "Destiny Portal URL changed");
+            Check(((Button)page.ShortcutBar.Children[13]).Visibility == Visibility.Visible, "Destiny Portal icon not shown");
+            Check(ApplicationData.Current.LocalSettings.Values["Shortcut:https://destiny-portal.destiny-vaultd2kr.workers.dev/"] is bool && (bool)ApplicationData.Current.LocalSettings.Values["Shortcut:https://destiny-portal.destiny-vaultd2kr.workers.dev/"], "Destiny Portal setting not saved");
             ((CheckBox)page.ShortcutOptions.Children[0]).IsChecked = false;
             Check(((Button)page.ShortcutBar.Children[9]).Visibility == Visibility.Visible, "Check did not show selected icon");
             Check(((Button)page.ShortcutBar.Children[0]).Visibility == Visibility.Collapsed, "Uncheck did not hide selected icon");
@@ -128,6 +132,7 @@ $initMethods
             Check(((CheckBox)reopened.ShortcutOptions.Children[10]).IsChecked == true, "Godroll selection not restored");
             Check(((CheckBox)reopened.ShortcutOptions.Children[11]).IsChecked == true, "D2RaidGuide selection not restored");
             Check(((CheckBox)reopened.ShortcutOptions.Children[12]).IsChecked == true, "Black Armory selection not restored");
+            Check(((CheckBox)reopened.ShortcutOptions.Children[13]).IsChecked == true, "Destiny Portal selection not restored");
             Check(((CheckBox)reopened.ShortcutOptions.Children[1]).IsChecked == true, "Other selection changed");
 
             foreach (CheckBox option in reopened.ShortcutOptions.Children) option.IsChecked = false;
@@ -164,4 +169,4 @@ foreach ($match in [regex]::Matches($catalogSource, '"([A-Za-z0-9]+Favicon\.png)
     $bytes = [IO.File]::ReadAllBytes((Join-Path $project $path))
     if ([BitConverter]::ToString($bytes[0..7]) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $path" }
 }
-Write-Output 'PASS: 15 ordered shortcuts, HTTPS guard, toggle/persistence, packaged PNGs, UTF-8 XAML XML (PS 5.1/Roslyn C# 7.3)'
+Write-Output 'PASS: 16 ordered shortcuts, HTTPS guard, toggle/persistence, packaged PNGs, UTF-8 XAML XML (PS 5.1/Roslyn C# 7.3)'

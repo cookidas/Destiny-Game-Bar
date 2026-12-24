@@ -59,6 +59,7 @@
     <Content Include="Assets\GodrollFavicon.png" />
     <Content Include="Assets\RaidGuideFavicon.png" />
     <Content Include="Assets\BlackArmoryFavicon.png" />
+    <Content Include="Assets\DestinyPortalFavicon.png" />
     <Content Include="Assets\GoogleFavicon.png" />
     <Content Include="Assets\YouTubeFavicon.png" />
     <Content Include="Assets\SplashScreen.png" />
